@@ -20,9 +20,9 @@ jobs:
       roots: UOV
       source-dirs: UOV scripts
       # Regenerates the official KATs of two parameter sets from NIST's package (SHA-256 checked)
-      # and checks their layout, the harness's seeds and messages, and every key pair; signatures
-      # join once the model has them.
+      # and checks their layout, the harness's seeds and messages, every key pair, ten signed
+      # messages and verifications, and rejection cases.
       test-command: >-
         KAT_SETS=Is,Ip-pkc-skc ./scripts/fetch_kat.sh && lake build kat &&
-        KAT_FILES=Is,Ip-pkc-skc KAT_KEYGEN_TESTS=100 KAT_SIGN_TESTS=0 KAT_VERIFY_TESTS=0
-        KAT_REJECT_TESTS=0 lake exe kat
+        KAT_FILES=Is,Ip-pkc-skc KAT_KEYGEN_TESTS=100 KAT_SIGN_TESTS=10 KAT_VERIFY_TESTS=10
+        KAT_REJECT_TESTS=2 lake exe kat
