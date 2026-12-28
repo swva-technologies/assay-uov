@@ -53,4 +53,6 @@ One pull request per milestone, each with every test passing locally.
 - **U5 differential tests** against the reference built under ASan and UBSan (done:
   `scripts/build_reference.sh`, `lake exe diff` on `UOV.KatScheme`, all twelve sets).
 - **U6** an EUF-CMA proof for the vinegar-redrawing scheme itself, from a decisional
-  assumption that discharges U4's simulation assumption (research).
+  assumption that discharges U4's simulation assumption (done:
+  `ParamSet.unforgeableAdvantage_le_signingAdvantage`, the many-sample assumption as the advantage
+  of the named `signingDistinguisher`, on Assay's `signerGame_le_keyedChalAdvantage`).

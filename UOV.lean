@@ -16,6 +16,7 @@ public import UOV.Unforgeable
 public import UOV.SaltEncoding
 public import UOV.SaltSign
 public import UOV.KatScheme
+public import UOV.SigningSwap
 
 /-!
 # UOV
