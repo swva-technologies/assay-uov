@@ -54,6 +54,7 @@ UOV/
   Packing.lean           Reduced bytes, val injective; nibble packing round trips
   Correctness.lean       Honest signatures verify (ParamSet.verify_sign), every set and key format
   Security.lean          EUF-NMA in the random-oracle model ≤ (q + 1) · inverting the public map at a uniform digest
+  Unforgeable.lean       EUF-CMA in the random-oracle model under the named simulator assumption SimulatesSigner
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze

@@ -62,6 +62,22 @@ digests are uniform byte strings: for `GF(16)` every byte packs two elements, so
 a packed digest; for `GF(256)` every byte is an element. The bound is a reduction, not a
 hardness claim: inversion of the public map is the problem it names.
 
+## Security under chosen messages
+
+`ParamSet.unforgeableAdvantage_le` (`UOV/Unforgeable.lean`) bounds the chosen-message advantage
+of the scheme in the random-oracle model (`sigAlg`: a uniform salt, the digest of `M ‖ salt` from
+the oracle, the reference's signing against it). The simulator `simSign` signs from the public
+key: a uniform salt and signature vector `x`, and the digest of `M ‖ salt` programmed to the
+public map at `x`. That the scheme's signer can be replaced by it is assumed, for the given
+forger, as `SimulatesSigner` (round-3 UOV redraws the vinegar with the salt fixed, so the
+published proofs for the salt-redrawing scheme do not apply; U6 aims to discharge it). Assay's
+overlay reduction then gives a no-message forger, `overlayNmaForger`, whose digest queries are
+the adversary's own: the simulator asks none. The overlay's bad event, the judge asking a
+programmed input, is impossible: the judge asks only `M* ‖ salt*` with a 16-byte salt and accepts
+only an unsigned `M*`, and every programmed input is a signed message followed by a 16-byte salt
+(`OverlayInv`), so equal inputs would have equal messages. The scheme has a single hash
+function; the second one of Assay's overlay is the empty specification `[]ₒ`.
+
 ## Specification quirks
 
 None found so far: the model follows the reference, and the known-answer tests it reproduces
