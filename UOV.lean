@@ -13,6 +13,8 @@ public import UOV.Packing
 public import UOV.Correctness
 public import UOV.Security
 public import UOV.Unforgeable
+public import UOV.SaltEncoding
+public import UOV.SaltSign
 
 /-!
 # UOV

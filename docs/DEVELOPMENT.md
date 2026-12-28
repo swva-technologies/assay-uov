@@ -78,6 +78,24 @@ only an unsigned `M*`, and every programmed input is a signed message followed b
 (`OverlayInv`), so equal inputs would have equal messages. The scheme has a single hash
 function; the second one of Assay's overlay is the empty specification `[]ₒ`.
 
+## Salted UOV under chosen messages
+
+`ParamSet.unforgeableAdvantage_saltSigAlg_le` (`UOV/SaltSign.lean`) bounds the salted signer of
+the specification's Appendix A with no simulator assumption. `saltSign K` draws the vinegar
+vector `x_v` once, then up to `K` uniform salts. For each, it solves `P(x_v + O y, y) = t` for the
+digest `t` of `M ‖ salt` and, if solutions exist, returns a uniform one (Assay's `retrySign`
+with `preimageAttempt`). In characteristic two the public map at `(x_v + O y, y)` is
+`x_vᵀ P₁ₖ x_v + x_vᵀ Sₖ y` (`publicMap_sigVec`), affine in `y`, so its fibres have the size of
+the kernel. Assay's `measureETVDist_retryCore_preimage_le` then puts the signer within
+`saltFailure` of drawing a salt and a uniform `y`. Since `(x_v, y) ↦ (x_v + O y, y)` is a
+bijection, that is a uniform signature vector with its digest programmed, which is `simSign`
+(`retrySim_saltDraw`). Assay's `cmaExperiment_retrySign_le`, applied per key and averaged over
+key generation, adds the salt-collision terms and `qS · saltFailureAvg K`. The overlay and
+embedding steps are those of the round-3 bound. `saltFailureAvg K` is the expectation, over the
+seed and the vinegar vector, of the share of digests outside the image to the power `K`. It is at
+most `(1 - 1/|Digest|)^K` for every key (`saltFailureAvg_le`). A tighter numeric bound would need
+`P₁`, `P₂` uniform, which the AES-expanded keys are not provably.
+
 ## Specification quirks
 
 None found so far: the model follows the reference, and the known-answer tests it reproduces

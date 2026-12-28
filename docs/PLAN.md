@@ -47,7 +47,9 @@ One pull request per milestone, each with every test passing locally.
   Assay's `prEvent_romImpl_withFinal_eq`); EUF-CMA under a named signer-simulation assumption
   (done: `ParamSet.unforgeableAdvantage_le` under `SimulatesSigner`; round-3 UOV redraws the
   vinegar, not the salt, so no published proof covers it); EUF-CMA without that assumption for the
-  salt-redrawing variant (specification Appendix A, as corrected by Kosuge and Xagawa).
+  salt-redrawing variant (specification Appendix A, as corrected by Kosuge and Xagawa; done:
+  `ParamSet.unforgeableAdvantage_saltSigAlg_le`, on Assay's `cmaExperiment_retrySign_le` and
+  `measureETVDist_retryCore_preimage_le`).
 - **U5 differential tests** against the reference built under ASan and UBSan.
 - **U6** an EUF-CMA proof for the vinegar-redrawing scheme itself, from a decisional
   assumption that discharges U4's simulation assumption (research).

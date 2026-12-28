@@ -46,3 +46,20 @@ example (p : UOV.ParamSet) (adv : SignatureAlg.UnforgeableAdversary p.sigAlg) {q
       (qH + 1) * Pr{let b ← p.inversionExperiment (p.embedSolver qH
           (p.overlayNmaForger adv.main))}[b = true] + ε :=
   p.unforgeableAdvantage_le adv hS hH hsim
+
+-- EUF-CMA of salted UOV (specification Appendix A) in the random-oracle model, with no simulator
+-- assumption: inversion, salt collisions, and `qS` times the expected failure of `K` salts.
+example (p : UOV.ParamSet) (hp : p ∈ UOV.allParamSets) (K : ℕ)
+    (adv : SignatureAlg.UnforgeableAdversary (p.saltSigAlg K)) {qS qH : ℕ}
+    (hS : ∀ pk, (adv.main pk).IsQueryBoundP
+      (fun t => Assay.RandomOracle.cmaSignQuery p.cmaHashSpec ByteArray ByteArray t = true) qS)
+    (hH : ∀ pk, (adv.main pk).IsQueryBoundP
+      (fun t => Assay.RandomOracle.cmaHashQuery p.cmaHashSpec ByteArray ByteArray t = true) qH) :
+    SignatureAlg.unforgeableAdvantage (ProbCompRuntime.rom p.cmaHashSpec) adv ≤
+      (qH + 1) * Pr{let b ← p.inversionExperiment (p.embedSolver qH
+          (p.overlayNmaForger adv.main))}[b = true] +
+        ((qS * (K.choose 2 / Fintype.card UOV.ParamSet.Salt) +
+          (qS * qH + qS.choose 2 * K) * (K / Fintype.card UOV.ParamSet.Salt)) +
+        qS * (K * ((qH + 1 + qS) / Fintype.card UOV.ParamSet.Salt))) +
+        qS * p.saltFailureAvg K :=
+  p.unforgeableAdvantage_saltSigAlg_le hp K adv hS hH
