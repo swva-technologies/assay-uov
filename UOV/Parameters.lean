@@ -6,6 +6,8 @@
 
 module
 
+public import Assay.Kat.Bytes
+
 /-!
 # Parameter sets
 
@@ -22,6 +24,8 @@ proved equal to the specification's table (`sizes_eq_table`).
 @[expose] public section
 
 namespace UOV
+
+open Assay.Kat.Bytes
 
 /-- The base field: `GF(16)` (elements packed two to a byte) or `GF(256)`. -/
 inductive Field where
@@ -59,9 +63,6 @@ def shapeIp : Shape := ⟨"Ip", .gf256, 119, 45⟩
 def shapeIII : Shape := ⟨"III", .gf256, 193, 72⟩
 /-- `uov-V`. -/
 def shapeV : Shape := ⟨"V", .gf256, 259, 96⟩
-
-/-- The number of entries of an upper-triangular `k × k` matrix. -/
-def triangle (k : Nat) : Nat := k * (k + 1) / 2
 
 /-- The public-key seed length. -/
 def pkSeedBytes : Nat := 16

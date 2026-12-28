@@ -28,9 +28,26 @@ redrawn, never the salt: this is why the published EUF-CMA proofs (which redraw 
 not cover the scheme as specified (`docs/PLAN.md`, U4 and U6). A nonsingular system has one
 solution, so the model's Gauss–Jordan elimination (`solve`) need not copy the reference's
 constant-time elimination; it only has to detect singularity, which the known-answer tests
-exercise but no theorem yet states. Verification (`UOV/Verify.lean`) evaluates
+exercise but no theorem states. Before it uses a solution, the model checks it: `x` must be
+`o` reduced elements with `L x = r` (`Shape.solves`). For the reference's outputs the check
+always passes (a solution of a nonsingular system solves it), so it changes no output, and it
+makes correctness independent of `solve`. Verification (`UOV/Verify.lean`) evaluates
 `[[P₁, P₂], [0, P₃]]` at the signature (`ov_publicmap`), expanding a compressed public key's
 `P₁ ‖ P₂` from its seed, and compares bytes with `SHAKE256(M ‖ salt)`.
+
+## Correctness proof
+
+`ParamSet.verify_sign` (`UOV/Correctness.lean`) states that honest signatures verify. Each
+loop over the byte arrays is a fold, and each fold computes a matrix expression over the field
+`AdjoinRoot` of Assay's modulus (`Field.val`, `UOV/FieldModel.lean`): `UOV/Model.lean` reads the
+stored `P₁`, `P₂`, `P₃`, `O` as matrices and proves that `evalP1`, `linearSystem` and
+`publicMap` compute `x_vᵀ P₁ₖ x_v`, the rows `x_vᵀ Sₖ` and the public map;
+`UOV/KeyGenModel.lean` proves that key generation's `S` and `P₃` are Assay's `signMatrix` and
+`publicP3`. With the checked solution, `Assay.Multivariate.eval_signature_blocks_eq` gives the
+public map's value at the signature, coordinate by coordinate. All values are reduced bytes
+(below `2^4` for `GF(16)`), on which `Field.val` is injective (`UOV/Packing.lean`), so equal
+values are equal bytes; packing and unpacking invert each other on them, which covers the three
+key formats.
 
 ## Specification quirks
 

@@ -14,18 +14,26 @@ theorem). A pull request that changes a headline statement updates this table an
 | `UOV.ParamSet.keygenFromSeed` (key pair from the 32-byte secret seed, all three key formats) | `UOV/KeyGen.lean` | Tested (all 1,200 KAT key pairs) |
 | `UOV.ParamSet.sign` (the vinegar loop with a fixed salt, all three secret-key formats) | `UOV/Sign.lean` | Tested (all 1,200 KAT signed messages) |
 | `UOV.ParamSet.verify` (the public map at the signature against `SHAKE256(M ‖ salt)`) | `UOV/Verify.lean` | Tested (all 1,200 KAT signatures verify; rejection cases) |
+| `UOV.ParamSet.verify_sign` (for every parameter set, a signature `sign` returns under the secret key of `keygenFromSeed` verifies under its public key, in all three key formats) | `UOV/Correctness.lean` | Proved |
+| `UOV.Shape.verifyWith_signWith` (the same on expanded keys, for any shape whose sizes fit) | `UOV/Correctness.lean` | Proved |
+| `UOV.Shape.val_publicMap` (the public map's coordinate `k` is `x_vᵀ P₁ₖ x_v + x_vᵀ P₂ₖ x_o + x_oᵀ P₃ₖ x_o` on the stored matrices) | `UOV/Model.lean` | Proved |
+| `UOV.Shape.val_evalP1`, `val_linearSystem` (signing's `x_vᵀ P₁ₖ x_v` and rows `x_vᵀ Sₖ`) | `UOV/Model.lean` | Proved |
+| `UOV.Shape.rectMat_sMat`, `p3Mat_p3` (key generation's `S` and `P₃` are Assay's `signMatrix` and `publicP3`) | `UOV/KeyGenModel.lean` | Proved |
+| `UOV.Field.pack_unpack`, `unpack_pack` (nibble packing round trips) | `UOV/Packing.lean` | Proved |
 
-Executable functions that are tested only, through `keygenFromSeed`, `sign` and `verify` on all
-1,200 KAT key pairs and signed messages (no theorem relates them to a specification yet; the
-bridge to `Assay.Multivariate` is milestone U3):
+Executable functions and what is proved about them. Those marked tested are checked through
+`keygenFromSeed`, `sign` and `verify` on all 1,200 KAT key pairs and signed messages; the
+correctness theorem `verify_sign` does not depend on them beyond their output sizes:
 
-| Functions | Module | What they compute |
-|-----------|--------|-------------------|
-| `Field.buildMulTable`, `mulTable16`, `mulTable256`, `Field.mulTable`, `gmul` | `UOV/Field.lean` | Field products by table, from Assay's binary-field arithmetic |
-| `Field.unpack`, `Field.pack` | `UOV/Field.lean` | `GF(16)` nibble packing (identity for `GF(256)`) |
-| `axpy`, `addInto`, `triIndex` | `UOV/Field.lean` | Adding a multiple of a vector into a slice; the offset of an upper-triangular entry |
-| `aesCtr` | `UOV/KeyGen.lean` | AES-128-CTR from the zero block (VCVio's `Rijndael.ctrKeystream`, tested there against SP 800-38A) |
-| `Shape.expand`, `Shape.p1OPlusP2`, `Shape.p3`, `Shape.sMat` | `UOV/KeyGen.lean` | The seed expansion, `P₁ O + P₂`, `P₃ = upper(Oᵀ (P₁ O + P₂))`, `S = P₁ O + P₂ + P₁ᵀ O` |
-| `ginv`, `solve` | `UOV/Sign.lean` | Field inverses by table search; Gauss–Jordan elimination of `L x = r` (`none` when singular) |
-| `Shape.evalP1`, `Shape.linearSystem`, `Shape.vinegar`, `Shape.digest`, `Shape.signWith` | `UOV/Sign.lean` | `vᵀ P₁ v`, the rows `vᵀ Sₖ`, `SHAKE256(M ‖ salt ‖ sk_seed ‖ ctr)`, `SHAKE256(M ‖ salt)`, the signature `(v + O x, x) ‖ salt` |
-| `Shape.publicMap`, `Shape.verifyWith` | `UOV/Verify.lean` | The public quadratic map `[[P₁, P₂], [0, P₃]]` at a point; the comparison with the digest |
+| Functions | Module | What they compute | Status |
+|-----------|--------|-------------------|--------|
+| `Field.buildMulTable`, `Field.mulTable`, `gmul` | `UOV/Field.lean` | Field products by table, from Assay's binary-field arithmetic | Proved (`Field.val_gmul`, `UOV/FieldModel.lean`) |
+| `Field.unpack`, `Field.pack` | `UOV/Field.lean` | `GF(16)` nibble packing (identity for `GF(256)`) | Proved (`UOV/Packing.lean`) |
+| `axpy`, `addInto` | `UOV/Field.lean` | Adding a multiple of a vector, or a vector, into a slice (on Assay's `pointwise`; upper-triangular offsets are Assay's `triIndex`) | Proved (`UOV/Folds.lean`) |
+| `aesCtr` | `UOV/KeyGen.lean` | AES-128-CTR from the zero block (VCVio's `Rijndael.ctrKeystream`, tested there against SP 800-38A) | Tested |
+| `Shape.expand` | `UOV/KeyGen.lean` | The seed expansion of `O`, `P₁`, `P₂` | Tested |
+| `Shape.p1OPlusP2`, `Shape.p3`, `Shape.sMat` | `UOV/KeyGen.lean` | `P₁ O + P₂`, `P₃ = upper(Oᵀ (P₁ O + P₂))`, `S = P₁ O + P₂ + P₁ᵀ O` | Proved (`UOV/KeyGenModel.lean`) |
+| `ginv`, `solve` | `UOV/Sign.lean` | Field inverses by table search; Gauss–Jordan elimination of `L x = r` (`none` when singular) | Tested; signing checks `L x = r` before using a solution |
+| `Shape.vinegar`, `Shape.digest` | `UOV/Sign.lean` | `SHAKE256(M ‖ salt ‖ sk_seed ‖ ctr)`, `SHAKE256(M ‖ salt)` | Tested |
+| `Shape.evalP1`, `Shape.linearSystem`, `Shape.applySystem`, `Shape.signWith` | `UOV/Sign.lean` | `vᵀ P₁ v`, the rows `vᵀ Sₖ`, `L x`, the signature `(v + O x, x) ‖ salt` | Proved (`UOV/Model.lean`, `UOV/Correctness.lean`) |
+| `Shape.publicMap`, `Shape.verifyWith` | `UOV/Verify.lean` | The public quadratic map `[[P₁, P₂], [0, P₃]]` at a point; the comparison with the digest | Proved (`UOV/Model.lean`) |

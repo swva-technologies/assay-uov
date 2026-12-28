@@ -32,7 +32,7 @@ secret key is `sk_seed ‖ O ‖ P₁ ‖ S`, the compressed one `sk_seed`.
 
 namespace UOV
 
-open VCVio.Algorithms
+open VCVio.Algorithms Assay.Kat.Bytes
 
 /-- The first `len` bytes of AES-128 in counter mode under `key` from the zero counter block
 (the reference's `prng_gen_publicinputs`): block `i` encrypts twelve zero bytes followed by `i` as

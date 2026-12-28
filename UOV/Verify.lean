@@ -21,6 +21,8 @@ expanded first: `P₁` and `P₂` from its seed by AES-128-CTR.
 
 namespace UOV
 
+open Assay.Kat.Bytes
+
 namespace Shape
 
 variable (s : Shape)

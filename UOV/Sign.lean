@@ -26,7 +26,7 @@ elimination is carried out; `solve` only has to decide singularity correctly.
 
 namespace UOV
 
-open VCVio.Algorithms
+open VCVio.Algorithms Assay.Kat.Bytes
 
 /-- The inverse of a field element by the product table (zero for zero). -/
 def ginv (t : ByteArray) (a : UInt8) : UInt8 := Id.run do
@@ -102,24 +102,48 @@ def vinegar (msg salt skSeed : ByteArray) (ctr : Nat) : ByteArray :=
 /-- The target `SHAKE256(M ‖ salt)`, its first `m` elements' bytes. -/
 def digest (msg salt : ByteArray) : ByteArray := Keccak.shake256 (msg ++ salt) (s.vecBytes s.m)
 
-/-- Sign with the secret seed, `O` and `P₁` (unpacked, as in `Expanded`) and `S` (unpacked,
-`v × o` entries): the signature `(x_v + O x, x) ‖ salt`, or `none` if all 256 vinegar
-vectors give a singular system. -/
-def signWith (skSeed o p1 sMat msg salt : ByteArray) : Option ByteArray := Id.run do
+/-- `L x` for the linear system `L` given by its columns (`L[k][j]` at `j m + k`): the sum of
+`x_j` times column `j`. -/
+def applySystem (l x : ByteArray) : ByteArray := Id.run do
   let t := s.field.mulTable
-  let (v, m) := (s.v, s.m)
+  let m := s.m
+  let mut acc := ByteArray.mk (Array.replicate m 0)
+  for j in [0:m] do
+    acc := axpy t acc 0 x[j]! l (j * m) m
+  return acc
+
+/-- Whether `x` is a solution of `L x = r` with `m` elements of the field (bytes below
+`2^bits`). -/
+def solves (l x r : ByteArray) : Bool :=
+  x.size == s.m && s.field.isReduced x && s.applySystem l x == r
+
+/-- The signature's vector part `(x_v + O x, x)`, `O` stored column by column. -/
+def signatureVector (o vin x : ByteArray) : ByteArray := Id.run do
+  let t := s.field.mulTable
+  let v := s.v
+  let mut wv := vin
+  for j in [0:s.m] do
+    wv := axpy t wv 0 x[j]! o (j * v) v
+  return wv ++ x
+
+/-- One attempt of signing, with vinegar counter `ctr`: the signature `(x_v + O x, x) ‖ salt`
+if the linear system has a solution `x`. Gauss–Jordan elimination's output is checked
+(`solves`) before it is used, so correctness needs no theorem about the elimination. -/
+def signAttempt (skSeed o p1 sMat msg salt : ByteArray) (ctr : Nat) : Option ByteArray :=
   let y := s.field.unpack (s.digest msg salt)
-  for ctr in [0:256] do
-    let vin := s.vinegar msg salt skSeed ctr
-    let r := addInto (s.evalP1 p1 vin) 0 y 0 m
-    match solve t m (s.linearSystem sMat vin) r with
-    | none => continue
-    | some x =>
-      let mut wv := vin
-      for j in [0:m] do
-        wv := axpy t wv 0 x[j]! o (j * v) v
-      return some (s.field.pack (wv ++ x) ++ salt)
-  return none
+  let vin := s.vinegar msg salt skSeed ctr
+  let r := addInto (s.evalP1 p1 vin) 0 y 0 s.m
+  let l := s.linearSystem sMat vin
+  match solve s.field.mulTable s.m l r with
+  | none => none
+  | some x =>
+    if s.solves l x r then some (s.field.pack (s.signatureVector o vin x) ++ salt) else none
+
+/-- Sign with the secret seed, `O` and `P₁` (unpacked, as in `Expanded`) and `S` (unpacked,
+`v × o` entries): the first of the 256 vinegar counters whose linear system is nonsingular
+gives the signature `(x_v + O x, x) ‖ salt`; `none` if there is none. -/
+def signWith (skSeed o p1 sMat msg salt : ByteArray) : Option ByteArray :=
+  (List.range 256).findSome? (s.signAttempt skSeed o p1 sMat msg salt)
 
 end Shape
 
