@@ -26,3 +26,8 @@ jobs:
         KAT_SETS=Is,Ip-pkc-skc ./scripts/fetch_kat.sh && lake build kat &&
         KAT_FILES=Is,Ip-pkc-skc KAT_KEYGEN_TESTS=100 KAT_SIGN_TESTS=10 KAT_VERIFY_TESTS=10
         KAT_REJECT_TESTS=2 lake exe kat
+      # Builds the reference from the same package under ASan and UBSan and compares keys,
+      # signed messages and verdicts on random and modified inputs.
+      differential-command: >-
+        ./scripts/build_reference.sh && lake build diff &&
+        DIFF_CASES=2 DIFF_FILES=Is,Ip-pkc-skc lake exe diff

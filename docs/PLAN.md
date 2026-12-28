@@ -25,7 +25,7 @@ A scheme joins Assay when this repository has (Assay `docs/DEVELOPMENT.md` § 4.
 | 8 | Correctness: honest signatures verify, for every parameter set | |
 | 9 | Security: the scheme's notion as a bound on a named reduction under named assumptions | |
 | 10 | The shared gates in CI (`assay-gates.yml`) | done |
-| 11 | Differential tests against the reference (`Assay.Kat.Differential`, the `differential-command` of the gates) | |
+| 11 | Differential tests against the reference (`Assay.Kat.Differential`, the `differential-command` of the gates) | done |
 
 ## Milestones
 
@@ -50,6 +50,7 @@ One pull request per milestone, each with every test passing locally.
   salt-redrawing variant (specification Appendix A, as corrected by Kosuge and Xagawa; done:
   `ParamSet.unforgeableAdvantage_saltSigAlg_le`, on Assay's `cmaExperiment_retrySign_le` and
   `measureETVDist_retryCore_preimage_le`).
-- **U5 differential tests** against the reference built under ASan and UBSan.
+- **U5 differential tests** against the reference built under ASan and UBSan (done:
+  `scripts/build_reference.sh`, `lake exe diff` on `UOV.KatScheme`, all twelve sets).
 - **U6** an EUF-CMA proof for the vinegar-redrawing scheme itself, from a decisional
   assumption that discharges U4's simulation assumption (research).

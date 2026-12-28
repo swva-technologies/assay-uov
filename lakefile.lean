@@ -27,3 +27,9 @@ lean_lib UOV where
 lean_exe kat where
   root := `KnownAnswerTests
   srcDir := "scripts"
+
+-- Differential tests against the reference implementation, built by
+-- `scripts/build_reference.sh` under the sanitizers.
+lean_exe diff where
+  root := `Differential
+  srcDir := "scripts"

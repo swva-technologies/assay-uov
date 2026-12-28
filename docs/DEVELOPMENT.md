@@ -96,6 +96,21 @@ seed and the vinegar vector, of the share of digests outside the image to the po
 most `(1 - 1/|Digest|)^K` for every key (`saltFailureAvg_le`). A tighter numeric bound would need
 `P₁`, `P₂` uniform, which the AES-expanded keys are not provably.
 
+## Differential tests
+
+`lake exe diff` (`scripts/Differential.lean`) runs each parameter set of `UOV.KatScheme` beside
+the round-3 reference on Assay's differential runner. `scripts/build_reference.sh` unpacks the
+reference from the NIST package that `fetch_kat.sh` uses and compiles, per set, Assay's NIST-API
+driver with the set's sources and the package's NIST generator (`_NIST_KAT_`), under
+AddressSanitizer and UBSan. On fresh random seeds and messages, keys and signed messages must be
+byte-equal, and verification must agree on the honest signature and on modified ones. The
+reference's `PROJ` directories `Is_pkc` and so on are the model's `Is-pkc`.
+
+Ten cases of every set (seed 7) agree, with no sanitizer report. Both sides sometimes accept a
+signature under a public key with one bit flipped. That is expected: a flipped bit of a
+coefficient of `P_k` at `(i, j)` changes `P(s)` only by that bit times `s_i s_j`, which is zero
+when a coordinate of `s` is zero.
+
 ## Specification quirks
 
 None found so far: the model follows the reference, and the known-answer tests it reproduces

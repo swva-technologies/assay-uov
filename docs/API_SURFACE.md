@@ -2,8 +2,8 @@
 
 Headline declarations of `UOV` and their status: **Proved** (no hypotheses beyond the
 explicit arguments), **Proved under assumption** (a named hypothesis), **Statement only**
-(never cited as a result), **Tested** (executable, checked by the known-answer tests, not a
-theorem). A pull request that changes a headline statement updates this table and
+(never cited as a result), **Tested** (executable, checked by the known-answer tests and the
+differential tests against the reference, not a theorem). A pull request that changes a headline statement updates this table and
 `scripts/HeadlineStatements.lean` in the same diff.
 
 | Declaration | Module | Status |
@@ -11,9 +11,9 @@ theorem). A pull request that changes a headline statement updates this table an
 | `UOV.ParamSet`, `allParamSets` | `UOV/Parameters.lean` | Data |
 | `UOV.sizes_eq_table` (the sizes computed from each shape are the specification's table) | `UOV/Parameters.lean` | Proved |
 | `UOV.Field.binaryField` (`GF(16)` and `GF(256)` are Assay's `field4` and `field8`) | `UOV/Field.lean` | Data |
-| `UOV.ParamSet.keygenFromSeed` (key pair from the 32-byte secret seed, all three key formats) | `UOV/KeyGen.lean` | Tested (all 1,200 KAT key pairs) |
-| `UOV.ParamSet.sign` (the vinegar loop with a fixed salt, all three secret-key formats) | `UOV/Sign.lean` | Tested (all 1,200 KAT signed messages) |
-| `UOV.ParamSet.verify` (the public map at the signature against `SHAKE256(M ‖ salt)`) | `UOV/Verify.lean` | Tested (all 1,200 KAT signatures verify; rejection cases) |
+| `UOV.ParamSet.keygenFromSeed` (key pair from the 32-byte secret seed, all three key formats) | `UOV/KeyGen.lean` | Tested (all 1,200 KAT key pairs; differential tests) |
+| `UOV.ParamSet.sign` (the vinegar loop with a fixed salt, all three secret-key formats) | `UOV/Sign.lean` | Tested (all 1,200 KAT signed messages; differential tests) |
+| `UOV.ParamSet.verify` (the public map at the signature against `SHAKE256(M ‖ salt)`) | `UOV/Verify.lean` | Tested (all 1,200 KAT signatures verify; rejection cases; differential tests on modified inputs) |
 | `UOV.ParamSet.verify_sign` (for every parameter set, a signature `sign` returns under the secret key of `keygenFromSeed` verifies under its public key, in all three key formats) | `UOV/Correctness.lean` | Proved |
 | `UOV.ParamSet.prEvent_nmaExperiment_le` (EUF-NMA with the digest `SHAKE256(M ‖ salt)` modelled as a random oracle: a forger making at most `q` hash queries forges with probability at most `q + 1` times the probability that the named solver `embedSolver q A` inverts the public map of a generated key at a uniform digest; nothing is assumed about inversion) | `UOV/Security.lean` | Proved |
 | `UOV.ParamSet.unforgeableAdvantage_le` (EUF-CMA of the scheme in the random-oracle model, `sigAlg`: for a forger making at most `qS` signing and `qH` digest queries, the advantage is at most `qH + 1` times the probability that the named solver `embedSolver qH (overlayNmaForger adv.main)` inverts the public map at a uniform digest, plus `ε`) | `UOV/Unforgeable.lean` | Proved under assumption: `SimulatesSigner adv.main ε` (the game with the scheme's signer is won at most `ε` more often than the game with the programming simulator `simSign`) |
