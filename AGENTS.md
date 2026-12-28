@@ -29,6 +29,8 @@ lake build UOV.Parameters   # one module
 lake env lean scripts/HeadlineStatements.lean
 ./scripts/fetch_kat.sh
 lake exe kat
+./scripts/build_reference.sh   # the reference, under ASan and UBSan, into .lake/reference/
+lake exe diff                   # differential tests against it (DIFF_CASES, DIFF_FILES, ...)
 ```
 
 **Dependencies.** `lakefile.lean` requires Assay at a pinned commit; Mathlib and VCVio come
@@ -57,11 +59,14 @@ UOV/
   Unforgeable.lean       EUF-CMA in the random-oracle model under the named simulator assumption SimulatesSigner
   SaltEncoding.lean      Field vectors as packed byte strings, a bijection; the fields as sampleable types
   SaltSign.lean          Salted UOV (App. A): EUF-CMA in the random-oracle model, no simulator assumption
+  KatScheme.lean         The parameter sets as Assay signature schemes, for the known-answer and differential tests
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze
   KnownAnswerTests.lean  Known-answer tests (`lake exe kat`) on Assay's runner
+  Differential.lean      Differential tests against the reference (`lake exe diff`) on Assay's runner
   fetch_kat.sh           Regenerates the official KATs from NIST's package (C compiler, libcrypto), SHA-256 checked
+  build_reference.sh     Unpacks the reference from the same package, builds its drivers under ASan and UBSan
 docs/
   PLAN.md                Target and milestones
   API_SURFACE.md         Headline declarations and status
@@ -99,4 +104,5 @@ docs/
 CI calls Assay's reusable workflow `assay-gates.yml` with roots `UOV`: the build
 without warnings, no `sorry`, no `axiom` declarations, manifest drift, hypothesis
 consumption, the axiom audit, the headline statement freeze, the naming rule on new
-declarations, and the known-answer tests (`lake exe kat`).
+declarations, the known-answer tests (`lake exe kat`) and the differential tests against the
+reference built under the sanitizers (`lake exe diff`).
