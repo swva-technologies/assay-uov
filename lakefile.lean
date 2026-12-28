@@ -16,7 +16,7 @@ package assayUov where
 -- The Assay framework at a pinned commit; Mathlib and VCVio come through it at its pins.
 -- Keep `lean-toolchain` equal to Assay's, and pin `.github/workflows/lean4-build.yml` to the
 -- same commit.
-require assay from git "https://github.com/swva-technologies/assay" @ "43f9c35c849e8a0548be057bd7306466841c44da"
+require assay from git "https://github.com/swva-technologies/assay" @ "16522911e0fa2d72af61629af980e7f60f446041"
 
 @[default_target]
 lean_lib UOV where

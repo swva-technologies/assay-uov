@@ -1,6 +1,8 @@
 module
 
 public import UOV.Parameters
+public import UOV.Field
+public import UOV.KeyGen
 
 /-!
 # UOV

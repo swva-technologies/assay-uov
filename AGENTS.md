@@ -43,6 +43,8 @@ Before committing any `.lean` file, build that module with `lake build <Module.P
 UOV.lean                 Root import file
 UOV/
   Parameters.lean        The twelve round-3 parameter sets; sizes proved equal to the specification's table
+  Field.lean             GF(16) and GF(256) (Assay's field4, field8): product tables, nibble packing, axpy
+  KeyGen.lean            Key generation (executable): SHAKE256 and AES-128-CTR expansion, P3, S, the three key formats
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze
