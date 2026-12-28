@@ -17,7 +17,7 @@ package and the UOV team's official known-answer tests, pinned by SHA-256 in
 | Key generation, signing, verification | executable; all 1,200 KAT key pairs and signed messages reproduced |
 | Known-answer tests | every key pair, signed message and verification of the twelve sets; rejection cases |
 | Correctness | proved: honest signatures verify, every parameter set and key format (`ParamSet.verify_sign`) |
-| Security theorems | proved: EUF-NMA in the random-oracle model is at most `q + 1` times the probability of inverting the public map at a uniform digest (`ParamSet.prEvent_nmaExperiment_le`); no hardness of inversion is assumed. EUF-CMA proved under the named assumption `SimulatesSigner` (the scheme's signatures look like a simulator's that programs the digest): at most `qH + 1` times inversion plus the assumption's `ε` (`ParamSet.unforgeableAdvantage_le`) |
+| Security theorems | proved: EUF-NMA in the random-oracle model is at most `q + 1` times the probability of inverting the public map at a uniform digest (`ParamSet.prEvent_nmaExperiment_le`); no hardness of inversion is assumed. EUF-CMA proved under the named assumption `SimulatesSigner` (the scheme's signatures look like a simulator's that programs the digest): at most `qH + 1` times inversion plus the assumption's `ε` (`ParamSet.unforgeableAdvantage_le`). EUF-CMA of the salted variant (specification Appendix A) proved with no simulator assumption: inversion plus salt-collision terms plus `qS` times the expected failure of `K` salts (`ParamSet.unforgeableAdvantage_saltSigAlg_le`) |
 
 Each theorem's status (Proved, Proved under assumption, Statement only, Tested) is in
 [`docs/API_SURFACE.md`](docs/API_SURFACE.md); cite results only with it.
