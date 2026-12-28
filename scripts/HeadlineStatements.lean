@@ -63,3 +63,17 @@ example (p : UOV.ParamSet) (hp : p ∈ UOV.allParamSets) (K : ℕ)
         qS * (K * ((qH + 1 + qS) / Fintype.card UOV.ParamSet.Salt))) +
         qS * p.saltFailureAvg K :=
   p.unforgeableAdvantage_saltSigAlg_le hp K adv hS hH
+
+-- EUF-CMA of the round-3 scheme in the random-oracle model, with no simulator assumption:
+-- inversion, the advantage of the named signing distinguisher, and salt collisions.
+example (p : UOV.ParamSet) (adv : SignatureAlg.UnforgeableAdversary p.sigAlg) {qS qH : ℕ}
+    (hS : ∀ pk, (adv.main pk).IsQueryBoundP
+      (fun t => Assay.RandomOracle.cmaSignQuery p.cmaHashSpec ByteArray ByteArray t = true) qS)
+    (hH : ∀ pk, (adv.main pk).IsQueryBoundP
+      (fun t => Assay.RandomOracle.cmaHashQuery p.cmaHashSpec ByteArray ByteArray t = true) qH) :
+    SignatureAlg.unforgeableAdvantage (ProbCompRuntime.rom p.cmaHashSpec) adv ≤
+      (qH + 1) * Pr{let b ← p.inversionExperiment (p.embedSolver qH
+          (p.overlayNmaForger adv.main))}[b = true] +
+        (p.signingAdvantage (p.signingDistinguisher adv.main) +
+          (qS * qH + qS.choose 2) / Fintype.card UOV.ParamSet.Salt) :=
+  p.unforgeableAdvantage_le_signingAdvantage adv hS hH

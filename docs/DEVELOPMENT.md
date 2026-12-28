@@ -96,6 +96,27 @@ seed and the vinegar vector, of the share of digests outside the image to the po
 most `(1 - 1/|Digest|)^K` for every key (`saltFailureAvg_le`). A tighter numeric bound would need
 `P₁`, `P₂` uniform, which the AES-expanded keys are not provably.
 
+## The round-3 signer without a simulator assumption
+
+Round-3 UOV keeps one fresh salt and retries the vinegar vector, derived from the secret seed,
+until the oil system is invertible. Its signature vectors therefore avoid the vinegar vectors
+whose system is singular, about `1/q` of them, so they are not statistically close to the
+uniform vectors of `simSign`, and no statistical argument removes `SimulatesSigner`.
+`ParamSet.simulatesSigner_signingAdvantage` (`UOV/SigningSwap.lean`) replaces it by a
+computational quantity. Signing is Assay's salt-retrying signer with one attempt
+(`signQ_eq_oneSaltSign`); its digest is fresh unless the salt was hashed before
+(`measureETVDist_retrySign_le`, the `(qS · qH + C(qS, 2)) / |salts|` term). The fresh signer
+draws from `honestDraw`: a fresh salt, a uniform digest and the signature on them. Assay's keyed
+challenge game (`signerGame_le_keyedChalAdvantage`) swaps it for `simDraw`, a fresh salt and a
+uniform signature vector with its image, whose signer is `simSign`'s programming signer. The
+cost is the advantage of `signingDistinguisher`, which runs the forger's game from the public key
+and asks the challenge oracle at each signing query. That this advantage is small is the
+many-sample assumption: given the public key, `qS` honest signatures on uniform digests look like
+`qS` uniform vectors with their images. One sample would not suffice, since a hybrid over the
+signatures would have to make the others, which needs the secret key. The assumption is not
+proved; the bound names the distinguisher, and `unforgeableAdvantage_le_signingAdvantage` is the
+chosen-message bound with it.
+
 ## Differential tests
 
 `lake exe diff` (`scripts/Differential.lean`) runs each parameter set of `UOV.KatScheme` beside

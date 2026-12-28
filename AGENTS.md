@@ -60,6 +60,7 @@ UOV/
   SaltEncoding.lean      Field vectors as packed byte strings, a bijection; the fields as sampleable types
   SaltSign.lean          Salted UOV (App. A): EUF-CMA in the random-oracle model, no simulator assumption
   KatScheme.lean         The parameter sets as Assay signature schemes, for the known-answer and differential tests
+  SigningSwap.lean       Round-3 EUF-CMA with no simulator assumption: inversion + a named signing distinguisher's advantage
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze
