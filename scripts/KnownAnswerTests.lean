@@ -13,16 +13,18 @@ variables `KAT_KEYGEN_TESTS`, `KAT_SIGN_TESTS`, `KAT_VERIFY_TESTS`, `KAT_REJECT_
 
 open Assay.Kat
 
-/-- The runner's view of one parameter set. Key generation, signing and verification are not
-modelled yet, so only the files' layout and the harness's seeds and messages can be checked
-(run with zero key, signature, verification and rejection tests). -/
+/-- The runner's view of one parameter set: key generation from 32 bytes of the NIST
+generator (`UOV.ParamSet.keygenFromSeed`). Signing and verification are not modelled yet, so
+run with zero signature, verification and rejection tests. -/
 def scheme (p : UOV.ParamSet) : SignatureScheme where
   name := p.name
   rspFile := System.FilePath.mk p.name / s!"PQCsignKAT_{p.secretKeyBytes}.rsp"
   publicKeyBytes := p.publicKeyBytes
   secretKeyBytes := p.secretKeyBytes
   signatureLength := .fixed p.signatureBytes
-  keygen _ := none
+  keygen rng :=
+    let (seed, rng) := Harness.nist.draw rng UOV.skSeedBytes
+    some (p.keygenFromSeed seed, rng)
   sign _ _ _ := none
   verify _ _ _ := false
 

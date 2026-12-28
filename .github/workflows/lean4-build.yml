@@ -15,14 +15,14 @@ concurrency:
 jobs:
   gates:
     # Pin to the Assay commit of lakefile.lean.
-    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@43f9c35c849e8a0548be057bd7306466841c44da
+    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@82706ff085b2d80fe62ade6e5d53c0c86ab662d7
     with:
       roots: UOV
       source-dirs: UOV scripts
       # Regenerates the official KATs of two parameter sets from NIST's package (SHA-256 checked)
-      # and checks their layout and the harness's seeds and messages; keys and signatures join
-      # once the model has them.
+      # and checks their layout, the harness's seeds and messages, and every key pair; signatures
+      # join once the model has them.
       test-command: >-
         KAT_SETS=Is,Ip-pkc-skc ./scripts/fetch_kat.sh && lake build kat &&
-        KAT_FILES=Is,Ip-pkc-skc KAT_KEYGEN_TESTS=0 KAT_SIGN_TESTS=0 KAT_VERIFY_TESTS=0
+        KAT_FILES=Is,Ip-pkc-skc KAT_KEYGEN_TESTS=100 KAT_SIGN_TESTS=0 KAT_VERIFY_TESTS=0
         KAT_REJECT_TESTS=0 lake exe kat

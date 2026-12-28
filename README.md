@@ -14,8 +14,8 @@ package and the UOV team's official known-answer tests, pinned by SHA-256 in
 | Item | Status |
 |------|--------|
 | Parameter sets | the twelve round-3 sets, sizes proved equal to the specification's table |
-| Key generation, signing, verification | not started |
-| Known-answer tests | layout, seeds and messages checked |
+| Key generation, signing, verification | key generation (all 1,200 KAT key pairs); signing and verification not started |
+| Known-answer tests | layout, seeds, messages and key pairs checked |
 | Correctness and security theorems | not started |
 
 Each theorem's status (Proved, Proved under assumption, Statement only, Tested) is in
