@@ -15,7 +15,7 @@ concurrency:
 jobs:
   gates:
     # Pin to the Assay commit of lakefile.lean.
-    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@ae426c440d436b6fde8473dac174f12a27936394
+    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@3bb8004db68fab6245b353baac8f39e48f6559bd
     with:
       roots: UOV
       source-dirs: UOV scripts

@@ -31,15 +31,10 @@ def Field.binaryField : Field → Assay.BinaryField
   | .gf16 => Assay.BinaryField.field4
   | .gf256 => Assay.BinaryField.field8
 
-/-- The product table of a field: entry `256 a + b` is `a · b` (zero outside the field). -/
-def Field.buildMulTable (f : Field) : ByteArray := Id.run do
-  let F := f.binaryField
-  let size := 2 ^ F.bits
-  let mut t := ByteArray.mk (Array.replicate 65536 0)
-  for a in [0:size] do
-    for b in [0:size] do
-      t := t.set! (256 * a + b) (F.mul a b).toUInt8
-  return t
+/-- The product table of a field: entry `256 a + b` is Assay's product `a · b`, for every pair
+of bytes (bytes beyond the field are read as polynomials and reduced). -/
+def Field.buildMulTable (f : Field) : ByteArray :=
+  ⟨Array.ofFn (n := 65536) fun i => (f.binaryField.mul (i.val / 256) (i.val % 256)).toUInt8⟩
 
 /-- The product table of `GF(16)`. -/
 def mulTable16 : ByteArray := Field.buildMulTable .gf16
@@ -55,42 +50,37 @@ def Field.mulTable : Field → ByteArray
 /-- The product of two elements, by the table. -/
 @[inline] def gmul (t : ByteArray) (a b : UInt8) : UInt8 := t[256 * a.toNat + b.toNat]!
 
-/-- Unpack a byte string into elements, one per byte. -/
+/-- Unpack a byte string into elements, one per byte (`GF(16)`: low nibble first). -/
 def Field.unpack (f : Field) (b : ByteArray) : ByteArray := match f with
   | .gf256 => b
-  | .gf16 => Id.run do
-    let mut out := ByteArray.emptyWithCapacity (2 * b.size)
-    for i in [0:b.size] do
-      let x := b[i]!
-      out := (out.push (x &&& 0xf)).push (x >>> 4)
-    return out
+  | .gf16 => ⟨Array.ofFn (n := 2 * b.size) fun j =>
+      if j.val % 2 = 0 then b[j.val / 2]! &&& 0xf else b[j.val / 2]! >>> 4⟩
 
 /-- Pack elements (one per byte) into the reference's byte string. -/
 def Field.pack (f : Field) (e : ByteArray) : ByteArray := match f with
   | .gf256 => e
-  | .gf16 => Id.run do
-    let mut out := ByteArray.emptyWithCapacity (e.size / 2)
-    for i in [0:e.size / 2] do
-      out := out.push (e[2 * i]! ||| (e[2 * i + 1]! <<< 4))
-    return out
+  | .gf16 => ⟨Array.ofFn (n := e.size / 2) fun i => e[2 * i.val]! ||| (e[2 * i.val + 1]! <<< 4)⟩
+
+/-- Whether every byte is an element of the field (below `2^bits`). -/
+def Field.isReduced (f : Field) (a : ByteArray) : Bool := match f with
+  | .gf256 => true
+  | .gf16 => a.data.all (· < 16)
+
+/-- Replace `a[off + k]` by `g k a[off + k]` for `k < len`. -/
+@[inline] def pointwise (a : ByteArray) (off len : Nat) (g : Nat → UInt8 → UInt8) : ByteArray :=
+  Nat.fold len (fun k _ acc => acc.set! (off + k) (g k acc[off + k]!)) a
 
 /-- Add `c` times `x[xOff, xOff + len)` into `acc[accOff, accOff + len)`. -/
 @[inline] def axpy (t : ByteArray) (acc : ByteArray) (accOff : Nat) (c : UInt8)
-    (x : ByteArray) (xOff len : Nat) : ByteArray := Id.run do
-  if c == 0 then return acc
+    (x : ByteArray) (xOff len : Nat) : ByteArray :=
+  if c == 0 then acc else
   let row := 256 * c.toNat
-  let mut a := acc
-  for k in [0:len] do
-    a := a.set! (accOff + k) (a[accOff + k]! ^^^ t[row + x[xOff + k]!.toNat]!)
-  return a
+  pointwise acc accOff len fun k e => e ^^^ t[row + x[xOff + k]!.toNat]!
 
 /-- Add `x[xOff, xOff + len)` into `acc[accOff, accOff + len)`. -/
 @[inline] def addInto (acc : ByteArray) (accOff : Nat) (x : ByteArray) (xOff len : Nat) :
-    ByteArray := Id.run do
-  let mut a := acc
-  for k in [0:len] do
-    a := a.set! (accOff + k) (a[accOff + k]! ^^^ x[xOff + k]!)
-  return a
+    ByteArray :=
+  pointwise acc accOff len fun k e => e ^^^ x[xOff + k]!
 
 /-- The offset of entry `(i, j)`, `i ≤ j`, of an upper-triangular `d × d` matrix stored row
 by row, counted in entries. -/

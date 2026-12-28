@@ -47,6 +47,13 @@ UOV/
   KeyGen.lean            Key generation (executable): SHAKE256 and AES-128-CTR expansion, P3, S, the three key formats
   Sign.lean              Signing (executable): the vinegar loop, Gauss–Jordan elimination over the field
   Verify.lean            Verification (executable): the public map from P1, P2, P3 against SHAKE256(M ‖ salt)
+  FieldModel.lean        Bytes as field elements (Field.val); table products are field products
+  Folds.lean             Loops that add a term per step add their sum
+  Layout.lean            The upper-triangular storage: offsets distinct and in range
+  Model.lean             The stored matrices; evalP1, linearSystem, publicMap compute the forms
+  KeyGenModel.lean       Key generation's S and P3 are Assay's signMatrix and publicP3
+  Packing.lean           Reduced bytes, val injective; nibble packing round trips
+  Correctness.lean       Honest signatures verify (ParamSet.verify_sign), every set and key format
 scripts/
   setup_lean_env.sh      Lean environment setup
   HeadlineStatements.lean Headline statement freeze

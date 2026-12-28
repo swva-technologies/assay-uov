@@ -16,7 +16,8 @@ package and the UOV team's official known-answer tests, pinned by SHA-256 in
 | Parameter sets | the twelve round-3 sets, sizes proved equal to the specification's table |
 | Key generation, signing, verification | executable; all 1,200 KAT key pairs and signed messages reproduced |
 | Known-answer tests | every key pair, signed message and verification of the twelve sets; rejection cases |
-| Correctness and security theorems | not started |
+| Correctness | proved: honest signatures verify, every parameter set and key format (`ParamSet.verify_sign`) |
+| Security theorems | not started |
 
 Each theorem's status (Proved, Proved under assumption, Statement only, Tested) is in
 [`docs/API_SURFACE.md`](docs/API_SURFACE.md); cite results only with it.

@@ -39,8 +39,9 @@ One pull request per milestone, each with every test passing locally.
   key formats; every KAT key pair.
 - **U2 signing and verification**: the vinegar loop, Gaussian elimination with the reference's
   singularity test, the public map; every KAT signature, verification and rejection cases.
-- **U3 bridge and correctness**: the byte-level functions compute Assay's
-  `Multivariate.publicSystem` and signing identity; honest signatures verify.
+- **U3 bridge and correctness** (done): the byte-level functions compute Assay's
+  `Multivariate.publicSystem` and signing identity; honest signatures verify
+  (`ParamSet.verify_sign`).
 - **U4 security**: the UOV problem in Assay's problem library; EUF-NMA of the scheme reduced
   to it; EUF-CMA under a named signer-simulation assumption (round-3 UOV redraws the vinegar,
   not the salt, so no published proof covers it); EUF-CMA without that assumption for the

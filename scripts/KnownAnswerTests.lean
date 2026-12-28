@@ -5,8 +5,8 @@ import UOV
 # Known-answer tests
 
 `lake exe kat` checks each parameter set against the official `.rsp` file in
-`kat/reference/<set>/` (fetched by `scripts/fetch_kat.sh`) with `Assay.Kat.Runner`: the layout, the harness's seeds
-and messages, the keys, the signed messages, verification and rejection cases. The environment
+`kat/reference/<set>/` (fetched by `scripts/fetch_kat.sh`) with `Assay.Kat.Runner`: the layout,
+the harness's seeds and messages, the keys, the signed messages, verification and rejection cases. The environment
 variables `KAT_KEYGEN_TESTS`, `KAT_SIGN_TESTS`, `KAT_VERIFY_TESTS`, `KAT_REJECT_TESTS`,
 `KAT_FIRST` and `KAT_FILES` choose how much to run.
 -/
