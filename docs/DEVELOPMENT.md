@@ -49,6 +49,19 @@ public map's value at the signature, coordinate by coordinate. All values are re
 values are equal bytes; packing and unpacking invert each other on them, which covers the three
 key formats.
 
+## Security without signing queries
+
+`ParamSet.prEvent_nmaExperiment_le` (`UOV/Security.lean`) models the digest `SHAKE256(M ‖ salt)`
+as a random oracle into byte strings of the digest's length (`Digest`); verification is the
+public map's check against a digest (`verify_eq_verifyDigest`, by definition). A forger that
+asks no signatures outputs a message and a signature; with its output read as the hash input
+`M ‖ salt` and the signature, it has the shape of Assay's `withFinal`, so Assay's
+`prEvent_romImpl_withFinal_eq` gives a solver (`embedSolver`) that inverts the public map of a
+generated key at a uniform digest, losing the factor `q + 1` for `q` hash queries. The target
+digests are uniform byte strings: for `GF(16)` every byte packs two elements, so every string is
+a packed digest; for `GF(256)` every byte is an element. The bound is a reduction, not a
+hardness claim: inversion of the public map is the problem it names.
+
 ## Specification quirks
 
 None found so far: the model follows the reference, and the known-answer tests it reproduces

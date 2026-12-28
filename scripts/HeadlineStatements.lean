@@ -23,3 +23,12 @@ example (p : UOV.ParamSet) (hp : p ∈ UOV.allParamSets) (skSeed msg salt sig : 
     (h : p.sign (p.keygenFromSeed skSeed).2 msg salt = some sig) :
     p.verify (p.keygenFromSeed skSeed).1 msg sig = true :=
   UOV.ParamSet.verify_sign p hp skSeed msg salt sig hseed hsalt h
+
+-- EUF-NMA in the random-oracle model is at most `q + 1` times the probability that the named
+-- solver inverts the public map at a uniform digest.
+example (p : UOV.ParamSet) (q : ℕ)
+    (A : ByteArray → OracleComp p.oracles (ByteArray × ByteArray))
+    (hA : ∀ pk, (A pk).IsQueryBoundP (fun t => t.isRight = true) q) :
+    Pr{let b ← p.nmaExperiment A}[b = true] ≤
+      (q + 1) * Pr{let b ← p.inversionExperiment (p.embedSolver q A)}[b = true] :=
+  p.prEvent_nmaExperiment_le q A hA
