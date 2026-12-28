@@ -7,7 +7,6 @@
 module
 
 public import UOV.Folds
-public import UOV.Layout
 public import UOV.Sign
 public import UOV.Verify
 public import Mathlib.Data.Matrix.Mul

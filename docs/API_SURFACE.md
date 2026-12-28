@@ -29,7 +29,7 @@ correctness theorem `verify_sign` does not depend on them beyond their output si
 |-----------|--------|-------------------|--------|
 | `Field.buildMulTable`, `Field.mulTable`, `gmul` | `UOV/Field.lean` | Field products by table, from Assay's binary-field arithmetic | Proved (`Field.val_gmul`, `UOV/FieldModel.lean`) |
 | `Field.unpack`, `Field.pack` | `UOV/Field.lean` | `GF(16)` nibble packing (identity for `GF(256)`) | Proved (`UOV/Packing.lean`) |
-| `axpy`, `addInto`, `triIndex` | `UOV/Field.lean` | Adding a multiple of a vector into a slice; the offset of an upper-triangular entry | Proved (`UOV/Folds.lean`, `UOV/Layout.lean`) |
+| `axpy`, `addInto` | `UOV/Field.lean` | Adding a multiple of a vector, or a vector, into a slice (on Assay's `pointwise`; upper-triangular offsets are Assay's `triIndex`) | Proved (`UOV/Folds.lean`) |
 | `aesCtr` | `UOV/KeyGen.lean` | AES-128-CTR from the zero block (VCVio's `Rijndael.ctrKeystream`, tested there against SP 800-38A) | Tested |
 | `Shape.expand` | `UOV/KeyGen.lean` | The seed expansion of `O`, `P₁`, `P₂` | Tested |
 | `Shape.p1OPlusP2`, `Shape.p3`, `Shape.sMat` | `UOV/KeyGen.lean` | `P₁ O + P₂`, `P₃ = upper(Oᵀ (P₁ O + P₂))`, `S = P₁ O + P₂ + P₁ᵀ O` | Proved (`UOV/KeyGenModel.lean`) |

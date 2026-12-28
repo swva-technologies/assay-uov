@@ -26,7 +26,7 @@ elimination is carried out; `solve` only has to decide singularity correctly.
 
 namespace UOV
 
-open VCVio.Algorithms
+open VCVio.Algorithms Assay.Kat.Bytes
 
 /-- The inverse of a field element by the product table (zero for zero). -/
 def ginv (t : ByteArray) (a : UInt8) : UInt8 := Id.run do

@@ -49,7 +49,6 @@ UOV/
   Verify.lean            Verification (executable): the public map from P1, P2, P3 against SHAKE256(M ‖ salt)
   FieldModel.lean        Bytes as field elements (Field.val); table products are field products
   Folds.lean             Loops that add a term per step add their sum
-  Layout.lean            The upper-triangular storage: offsets distinct and in range
   Model.lean             The stored matrices; evalP1, linearSystem, publicMap compute the forms
   KeyGenModel.lean       Key generation's S and P3 are Assay's signMatrix and publicP3
   Packing.lean           Reduced bytes, val injective; nibble packing round trips

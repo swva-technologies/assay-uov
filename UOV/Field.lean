@@ -25,6 +25,8 @@ reference's batched operations reduce to `axpy`: add `c` times a vector into a s
 
 namespace UOV
 
+open Assay.Kat.Bytes
+
 /-- Assay's binary field of each base field: `field4` (`x^4 + x + 1`) or `field8` (AES's
 modulus), both proved irreducible there. -/
 def Field.binaryField : Field → Assay.BinaryField
@@ -66,10 +68,6 @@ def Field.isReduced (f : Field) (a : ByteArray) : Bool := match f with
   | .gf256 => true
   | .gf16 => a.data.all (· < 16)
 
-/-- Replace `a[off + k]` by `g k a[off + k]` for `k < len`. -/
-@[inline] def pointwise (a : ByteArray) (off len : Nat) (g : Nat → UInt8 → UInt8) : ByteArray :=
-  Nat.fold len (fun k _ acc => acc.set! (off + k) (g k acc[off + k]!)) a
-
 /-- Add `c` times `x[xOff, xOff + len)` into `acc[accOff, accOff + len)`. -/
 @[inline] def axpy (t : ByteArray) (acc : ByteArray) (accOff : Nat) (c : UInt8)
     (x : ByteArray) (xOff len : Nat) : ByteArray :=
@@ -81,9 +79,5 @@ def Field.isReduced (f : Field) (a : ByteArray) : Bool := match f with
 @[inline] def addInto (acc : ByteArray) (accOff : Nat) (x : ByteArray) (xOff len : Nat) :
     ByteArray :=
   pointwise acc accOff len fun k e => e ^^^ x[xOff + k]!
-
-/-- The offset of entry `(i, j)`, `i ≤ j`, of an upper-triangular `d × d` matrix stored row
-by row, counted in entries. -/
-@[inline] def triIndex (d i j : Nat) : Nat := i * d - i * (i - 1) / 2 + (j - i)
 
 end UOV

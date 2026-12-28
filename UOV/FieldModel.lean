@@ -14,8 +14,8 @@ public import Assay.Kat.Bytes
 
 A byte `b` stands for the element `val f b` of `F₂[x] / (modulus)`, Assay's quotient ring of the
 base field (`Assay.BinaryField.elem`). XOR of bytes is addition (`val_xor`) and the product
-table computes the product (`val_gmul`), for every pair of bytes. The byte loops `pointwise`,
-`axpy` and `addInto` change only their slice (`getElem!_pointwise`), and `axpy` adds a multiple
+table computes the product (`val_gmul`), for every pair of bytes. The byte loops `axpy` and
+`addInto` change only their slice (Assay's `getElem!_pointwise`), and `axpy` adds a multiple
 of a vector (`val_axpy`).
 -/
 
@@ -74,35 +74,6 @@ theorem Field.val_gmul (f : Field) (a b : UInt8) :
   rw [gmul, f.mulTable_eq, f.getElem!_buildMulTable, Field.val, UInt8.toNat_ofNat',
     Nat.mod_eq_of_lt (f.mul_lt_256 _ _), BinaryField.elem_mul _ f.wellFormed]
   rfl
-
-/-- `pointwise` keeps the size. -/
-@[simp] theorem size_pointwise (a : ByteArray) (off len : Nat) (g : Nat → UInt8 → UInt8) :
-    (pointwise a off len g).size = a.size := by
-  induction len with
-  | zero => simp [pointwise]
-  | succ n ih => simp only [pointwise, Nat.fold_succ] at ih ⊢; simp [ih]
-
-/-- **`pointwise` changes exactly its slice.** -/
-theorem getElem!_pointwise (a : ByteArray) (off len : Nat) (g : Nat → UInt8 → UInt8)
-    (h : off + len ≤ a.size) (j : Nat) :
-    (pointwise a off len g)[j]! = if off ≤ j ∧ j < off + len then g (j - off) a[j]! else a[j]! := by
-  -- Induction on the length: step `n` writes entry `off + n`, untouched before.
-  induction len generalizing j with
-  | zero => simp [pointwise]
-  | succ n ih =>
-    have ih' := ih (by omega)
-    simp only [pointwise, Nat.fold_succ] at ih' ⊢
-    have hs :
-        off + n < (Nat.fold n (fun k _ acc => acc.set! (off + k) (g k acc[off + k]!)) a).size := by
-      have := size_pointwise a off n g; simp only [pointwise] at this; omega
-    rw [ByteArray.getElem!_set! _ _ _ _ hs, ih' (off + n), ih' j]
-    by_cases hj : off + n = j
-    · subst hj; simp
-    · simp only [hj, ite_false]
-      by_cases h1 : off ≤ j ∧ j < off + n
-      · simp [h1, show off ≤ j ∧ j < off + (n + 1) from ⟨h1.1, by omega⟩]
-      · have : ¬ (off ≤ j ∧ j < off + (n + 1)) := by omega
-        simp [h1, this]
 
 /-- `axpy` keeps the size. -/
 @[simp] theorem size_axpy (t acc : ByteArray) (accOff : Nat) (c : UInt8) (x : ByteArray)

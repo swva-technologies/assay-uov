@@ -25,7 +25,7 @@ accumulator. A loop whose every step adds a term `G b j` to entry `j` adds the s
 
 namespace UOV
 
-open Assay
+open Assay Assay.Kat.Bytes
 
 /-- What `axpy` adds to entry `j`: `c · x[xOff + (j - off)]` inside the slice, zero outside. -/
 noncomputable def Field.axpyTerm (f : Field) (off : Nat) (c : UInt8) (x : ByteArray)
