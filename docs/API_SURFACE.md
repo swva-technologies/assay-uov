@@ -15,6 +15,8 @@ theorem). A pull request that changes a headline statement updates this table an
 | `UOV.ParamSet.sign` (the vinegar loop with a fixed salt, all three secret-key formats) | `UOV/Sign.lean` | Tested (all 1,200 KAT signed messages) |
 | `UOV.ParamSet.verify` (the public map at the signature against `SHAKE256(M ‖ salt)`) | `UOV/Verify.lean` | Tested (all 1,200 KAT signatures verify; rejection cases) |
 | `UOV.ParamSet.verify_sign` (for every parameter set, a signature `sign` returns under the secret key of `keygenFromSeed` verifies under its public key, in all three key formats) | `UOV/Correctness.lean` | Proved |
+| `UOV.ParamSet.prEvent_nmaExperiment_le` (EUF-NMA with the digest `SHAKE256(M ‖ salt)` modelled as a random oracle: a forger making at most `q` hash queries forges with probability at most `q + 1` times the probability that the named solver `embedSolver q A` inverts the public map of a generated key at a uniform digest; nothing is assumed about inversion) | `UOV/Security.lean` | Proved |
+| `UOV.ParamSet.verify_eq_verifyDigest` (verification is verification against the digest `SHAKE256(M ‖ salt)`), `nmaExperiment`, `inversionExperiment`, `embedSolver` | `UOV/Security.lean` | Proved / Data |
 | `UOV.Shape.verifyWith_signWith` (the same on expanded keys, for any shape whose sizes fit) | `UOV/Correctness.lean` | Proved |
 | `UOV.Shape.val_publicMap` (the public map's coordinate `k` is `x_vᵀ P₁ₖ x_v + x_vᵀ P₂ₖ x_o + x_oᵀ P₃ₖ x_o` on the stored matrices) | `UOV/Model.lean` | Proved |
 | `UOV.Shape.val_evalP1`, `val_linearSystem` (signing's `x_vᵀ P₁ₖ x_v` and rows `x_vᵀ Sₖ`) | `UOV/Model.lean` | Proved |

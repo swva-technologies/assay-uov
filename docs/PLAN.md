@@ -42,8 +42,9 @@ One pull request per milestone, each with every test passing locally.
 - **U3 bridge and correctness** (done): the byte-level functions compute Assay's
   `Multivariate.publicSystem` and signing identity; honest signatures verify
   (`ParamSet.verify_sign`).
-- **U4 security**: the UOV problem in Assay's problem library; EUF-NMA of the scheme reduced
-  to it; EUF-CMA under a named signer-simulation assumption (round-3 UOV redraws the vinegar,
+- **U4 security**: EUF-NMA in the random-oracle model reduced to inverting the public map at a
+  uniform digest, with the factor `q + 1` (done: `ParamSet.prEvent_nmaExperiment_le`, on
+  Assay's `prEvent_romImpl_withFinal_eq`); EUF-CMA under a named signer-simulation assumption (round-3 UOV redraws the vinegar,
   not the salt, so no published proof covers it); EUF-CMA without that assumption for the
   salt-redrawing variant (specification Appendix A, as corrected by Kosuge and Xagawa).
 - **U5 differential tests** against the reference built under ASan and UBSan.
