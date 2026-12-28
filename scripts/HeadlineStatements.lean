@@ -32,3 +32,17 @@ example (p : UOV.ParamSet) (q : ℕ)
     Pr{let b ← p.nmaExperiment A}[b = true] ≤
       (q + 1) * Pr{let b ← p.inversionExperiment (p.embedSolver q A)}[b = true] :=
   p.prEvent_nmaExperiment_le q A hA
+
+-- EUF-CMA in the random-oracle model, under the named simulator assumption: at most `qH + 1`
+-- times the probability that the named solver inverts the public map, plus `ε`.
+example (p : UOV.ParamSet) (adv : SignatureAlg.UnforgeableAdversary p.sigAlg) {qS qH : ℕ}
+    {ε : ENNReal}
+    (hS : ∀ pk, (adv.main pk).IsQueryBoundP
+      (fun t => Assay.RandomOracle.cmaSignQuery p.cmaHashSpec ByteArray ByteArray t = true) qS)
+    (hH : ∀ pk, (adv.main pk).IsQueryBoundP
+      (fun t => Assay.RandomOracle.cmaHashQuery p.cmaHashSpec ByteArray ByteArray t = true) qH)
+    (hsim : p.SimulatesSigner adv.main ε) :
+    SignatureAlg.unforgeableAdvantage (ProbCompRuntime.rom p.cmaHashSpec) adv ≤
+      (qH + 1) * Pr{let b ← p.inversionExperiment (p.embedSolver qH
+          (p.overlayNmaForger adv.main))}[b = true] + ε :=
+  p.unforgeableAdvantage_le adv hS hH hsim

@@ -12,6 +12,7 @@ public import UOV.KeyGenModel
 public import UOV.Packing
 public import UOV.Correctness
 public import UOV.Security
+public import UOV.Unforgeable
 
 /-!
 # UOV
