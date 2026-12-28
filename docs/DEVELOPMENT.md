@@ -20,6 +20,18 @@ mode under `pk_seed` (block `i` encrypts twelve zero bytes and `i` as a big-endi
 gives `P₁ ‖ P₂` as one stream, then `P₃ = upper(Oᵀ (P₁ O + P₂))` and
 `S = P₁ O + P₂ + P₁ᵀ O`.
 
+Signing (`UOV/Sign.lean`) follows `ov_sign`. The salt is drawn once; the target is
+`y = SHAKE256(M ‖ salt)`. Attempt `ctr = 0, …, 255` draws the vinegar vector
+`SHAKE256(M ‖ salt ‖ sk_seed ‖ ctr)` and solves the `o × o` system `(x_vᵀ Sₖ) x = yₖ -
+x_vᵀ P₁ₖ x_v`; the first nonsingular attempt gives `(x_v + O x, x) ‖ salt`. Only the vinegar is
+redrawn, never the salt: this is why the published EUF-CMA proofs (which redraw the salt) do
+not cover the scheme as specified (`docs/PLAN.md`, U4 and U6). A nonsingular system has one
+solution, so the model's Gauss–Jordan elimination (`solve`) need not copy the reference's
+constant-time elimination; it only has to detect singularity, which the known-answer tests
+exercise but no theorem yet states. Verification (`UOV/Verify.lean`) evaluates
+`[[P₁, P₂], [0, P₃]]` at the signature (`ov_publicmap`), expanding a compressed public key's
+`P₁ ‖ P₂` from its seed, and compares bytes with `SHAKE256(M ‖ salt)`.
+
 ## Specification quirks
 
 None found so far: the model follows the reference, and the known-answer tests it reproduces

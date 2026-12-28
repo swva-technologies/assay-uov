@@ -3,6 +3,8 @@ module
 public import UOV.Parameters
 public import UOV.Field
 public import UOV.KeyGen
+public import UOV.Sign
+public import UOV.Verify
 
 /-!
 # UOV
