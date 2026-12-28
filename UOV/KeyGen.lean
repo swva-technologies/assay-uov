@@ -34,17 +34,11 @@ namespace UOV
 
 open VCVio.Algorithms
 
-/-- The first `len` bytes of AES-128 in counter mode under `key`: block `i` encrypts twelve
-zero bytes followed by `i` as a big-endian 32-bit word (the reference's `prng_gen_publicinputs`). -/
-def aesCtr (key : ByteArray) (len : Nat) : ByteArray := Id.run do
-  let w := Rijndael.expandKey .aes128 key
-  let blocks := (len + 15) / 16
-  let mut out := ByteArray.emptyWithCapacity (16 * blocks)
-  for i in [0:blocks] do
-    let ctr : ByteArray := ⟨#[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      (i >>> 24).toUInt8, (i >>> 16).toUInt8, (i >>> 8).toUInt8, i.toUInt8]⟩
-    out := out ++ Rijndael.encryptWithSchedule .aes128 w ctr
-  return out.extract 0 len
+/-- The first `len` bytes of AES-128 in counter mode under `key` from the zero counter block
+(the reference's `prng_gen_publicinputs`): block `i` encrypts twelve zero bytes followed by `i` as
+a big-endian 32-bit word. VCVio's `Rijndael.ctrKeystream`. -/
+def aesCtr (key : ByteArray) (len : Nat) : ByteArray :=
+  Rijndael.ctrKeystream .aes128 key ⟨Array.replicate 16 0⟩ len
 
 /-- The expanded secret material: the seeds, and `O`, `P₁`, `P₂` unpacked (one element per
 byte). `O` is stored column by column; `P₁` and `P₂` entry by entry, each entry `m` elements. -/
