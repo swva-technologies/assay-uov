@@ -1,5 +1,7 @@
 /-
   UOV on Assay
+  Copyright (C) 2026  swva-technologies
+  MIT License; see LICENSE.
 -/
 
 import Lake

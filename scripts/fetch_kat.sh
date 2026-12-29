@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 #
 # Known-answer tests of UOV round 3 into kat/reference/<set>/PQCsignKAT_<sk bytes>.rsp.
 #

@@ -1,3 +1,9 @@
+/-
+  assay-uov - UOV signatures on the Assay library
+  Copyright (C) 2026  swva-technologies
+  MIT License; see LICENSE.
+-/
+
 import UOV
 
 /-!

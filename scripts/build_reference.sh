@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 #
 # Unpack the UOV round-3 reference implementation from NIST's submission package (the one
 # scripts/fetch_kat.sh regenerates the known-answer tests from, pinned by its SHA-256) into
